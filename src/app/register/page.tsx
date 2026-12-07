@@ -76,7 +76,22 @@ export default function RegisterPage() {
           {SEASON.short} Season {SEASON.season} · Matches {SEASON.eventDate}
         </p>
 
-        {!ready ? null : !passcode ? (
+        {!REGISTRATION.open ? (
+          <div className="mt-8 rounded-md border border-rule-strong bg-night-2 p-5 sm:p-7">
+            <div className="flex items-start gap-3">
+              <Lock className="mt-0.5 h-5 w-5 shrink-0 text-cream" aria-hidden />
+              <div>
+                <p className="font-semibold text-ink">Registration is closed</p>
+                <p className="mt-1 text-[15px] text-ink-2">
+                  Thanks to everyone who signed up. If you think your registration is missing, message the organisers.
+                </p>
+              </div>
+            </div>
+            <Link href="/" className="mt-5 inline-block text-[15px] font-semibold text-ink-2 underline underline-offset-2">
+              Back to the home page
+            </Link>
+          </div>
+        ) : !ready ? null : !passcode ? (
           <PasscodeGate onUnlock={unlock} />
         ) : done ? (
           <Registered
