@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ClipboardPen, Gavel, MonitorPlay, Users, RotateCcw, Loader2 } from 'lucide-react';
 import { useAuction } from '@/lib/auction-context';
 import { useEditAuth } from '@/providers/EditAuthProvider';
-import { AUCTION_RULES, CATEGORY_ORDER, SEASON, TEAMS } from '@/lib/constants';
+import { AUCTION_RULES, CATEGORY_ORDER, SEASON } from '@/lib/constants';
 import { formatMoney, titleCase } from '@/lib/utils';
 import { AppShell } from '@/components/AppShell';
 import { PoweredBy } from '@/components/PoweredBy';
@@ -28,31 +28,12 @@ import {
 const SHOW_RESET = false;
 
 export default function Home() {
-  const { players, teams, currentAuction, loading, refreshData } = useAuction();
+  const { players, teams, currentAuction, loading } = useAuction();
   const { isEditable, adminKey } = useEditAuth();
   const toast = useToast();
   const [showReset, setShowReset] = useState(false);
   const [resetText, setResetText] = useState('');
   const [isResetting, setIsResetting] = useState(false);
-  const [settingUp, setSettingUp] = useState(false);
-
-  const handleSetupTeams = async () => {
-    setSettingUp(true);
-    try {
-      const res = await fetch('/api/teams/setup', { method: 'POST', headers: { 'x-admin-key': adminKey ?? '' } });
-      const data = await res.json();
-      if (data.success) {
-        await refreshData();
-        toast({ tone: 'success', title: `${TEAMS.length} teams set up`, detail: `Each starts with ${formatMoney(AUCTION_RULES.teamPurse)}` });
-      } else {
-        toast({ tone: 'error', title: 'Teams weren’t set up', detail: data.error ?? 'Try again.' });
-      }
-    } catch {
-      toast({ tone: 'error', title: 'Teams weren’t set up', detail: 'Couldn’t reach the server.' });
-    } finally {
-      setSettingUp(false);
-    }
-  };
 
   const sold = players.filter(p => p.teamId).length;
   const onBlock = currentAuction.playerId
@@ -172,15 +153,7 @@ export default function Home() {
               {!loading && teams.length === 0 && (
                 <tr className="border-b border-rule">
                   <td colSpan={3} className="py-4 text-[15px] text-ink-2">
-                    <span className="flex flex-wrap items-center justify-between gap-3">
-                      Teams will be announced before the auction.
-                      {isEditable && (
-                        <Button variant="primary" size="sm" onClick={handleSetupTeams} disabled={settingUp}>
-                          {settingUp && <Loader2 className="animate-spin" />}
-                          Set up the {TEAMS.length} teams
-                        </Button>
-                      )}
-                    </span>
+                    Teams will be announced before the auction.
                   </td>
                 </tr>
               )}

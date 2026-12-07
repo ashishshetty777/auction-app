@@ -54,7 +54,7 @@ An owner who also plays is added to their team before the auction (Players page,
 5. CSK Trimurti Tigers
 6. Maratha Royals
 
-Names and logos are in `TEAMS` in `src/lib/constants.ts` (logos in `public/images/teams`). With no teams in the database, the home page shows admins a "Set up the 6 teams" button (`POST /api/teams/setup`).
+Names and logos are in `TEAMS` in `src/lib/constants.ts` (logos in `public/images/teams`). When the database has no teams, the app creates these six with full purses the first time it loads.
 
 ## Getting Started
 
