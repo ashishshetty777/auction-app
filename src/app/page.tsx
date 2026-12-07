@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { ClipboardPen, Gavel, MonitorPlay, Users, RotateCcw, Loader2 } from 'lucide-react';
 import { useAuction } from '@/lib/auction-context';
 import { useEditAuth } from '@/providers/EditAuthProvider';
-import { AUCTION_RULES, CATEGORY_ORDER, SEASON } from '@/lib/constants';
+import { AUCTION_RULES, CATEGORY_ORDER, SEASON, TEAMS } from '@/lib/constants';
 import { formatMoney, titleCase } from '@/lib/utils';
 import { AppShell } from '@/components/AppShell';
 import { PoweredBy } from '@/components/PoweredBy';
 import { SeasonLogo } from '@/components/SeasonLogo';
+import { TeamLogo } from '@/components/TeamLogo';
 import { buttonVariants, Button } from '@/components/ui/button';
 import { Input, Field } from '@/components/ui/input';
 import { CategoryTag } from '@/components/ui/badge';
@@ -27,12 +28,31 @@ import {
 const SHOW_RESET = false;
 
 export default function Home() {
-  const { players, teams, currentAuction, loading } = useAuction();
+  const { players, teams, currentAuction, loading, refreshData } = useAuction();
   const { isEditable, adminKey } = useEditAuth();
   const toast = useToast();
   const [showReset, setShowReset] = useState(false);
   const [resetText, setResetText] = useState('');
   const [isResetting, setIsResetting] = useState(false);
+  const [settingUp, setSettingUp] = useState(false);
+
+  const handleSetupTeams = async () => {
+    setSettingUp(true);
+    try {
+      const res = await fetch('/api/teams/setup', { method: 'POST', headers: { 'x-admin-key': adminKey ?? '' } });
+      const data = await res.json();
+      if (data.success) {
+        await refreshData();
+        toast({ tone: 'success', title: `${TEAMS.length} teams set up`, detail: `Each starts with ${formatMoney(AUCTION_RULES.teamPurse)}` });
+      } else {
+        toast({ tone: 'error', title: 'Teams weren’t set up', detail: data.error ?? 'Try again.' });
+      }
+    } catch {
+      toast({ tone: 'error', title: 'Teams weren’t set up', detail: 'Couldn’t reach the server.' });
+    } finally {
+      setSettingUp(false);
+    }
+  };
 
   const sold = players.filter(p => p.teamId).length;
   const onBlock = currentAuction.playerId
@@ -135,8 +155,11 @@ export default function Home() {
             <tbody>
               {(loading ? [] : teams).map(team => (
                 <tr key={team.id} className="border-b border-rule">
-                  <th scope="row" className="py-3 pr-3 font-display text-lg font-extrabold uppercase leading-tight tracking-wide text-ink">
-                    {team.name}
+                  <th scope="row" className="py-2 pr-3 font-display text-lg font-extrabold uppercase leading-tight tracking-wide text-ink">
+                    <span className="flex items-center gap-3">
+                      <TeamLogo team={team} sizes="44px" className="h-11 w-11" />
+                      {team.name}
+                    </span>
                   </th>
                   <td className="tabular py-3 pr-3 text-right font-semibold text-cream">
                     {formatMoney(team.remainingPurse)}
@@ -149,7 +172,15 @@ export default function Home() {
               {!loading && teams.length === 0 && (
                 <tr className="border-b border-rule">
                   <td colSpan={3} className="py-4 text-[15px] text-ink-2">
-                    Teams will be announced before the auction.
+                    <span className="flex flex-wrap items-center justify-between gap-3">
+                      Teams will be announced before the auction.
+                      {isEditable && (
+                        <Button variant="primary" size="sm" onClick={handleSetupTeams} disabled={settingUp}>
+                          {settingUp && <Loader2 className="animate-spin" />}
+                          Set up the {TEAMS.length} teams
+                        </Button>
+                      )}
+                    </span>
                   </td>
                 </tr>
               )}

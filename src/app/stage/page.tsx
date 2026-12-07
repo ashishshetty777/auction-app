@@ -8,6 +8,7 @@ import { formatMoney } from '@/lib/utils';
 import { Player, Team } from '@/types';
 import { SquadLedger } from '@/components/SquadLedger';
 import { PlayerPhoto } from '@/components/PlayerPhoto';
+import { TeamLogo } from '@/components/TeamLogo';
 import { CategoryTag } from '@/components/ui/badge';
 import { PoweredBy } from '@/components/PoweredBy';
 
@@ -176,8 +177,15 @@ function OnStage({
                 key={team.id}
                 className={`flex min-w-0 flex-col justify-between gap-[1vh] px-[1vw] py-[1.4vh] ${i > 0 ? 'border-l border-rule-strong' : ''}`}
               >
-                <span className="font-display text-[clamp(1.1rem,1.5vw,2rem)] font-extrabold uppercase leading-[0.95] tracking-wide">
-                  {team.name}
+                <span className="flex items-center gap-[0.6vw]">
+                  <TeamLogo
+                    team={team}
+                    sizes="5vw"
+                    className="h-[clamp(2.5rem,4vw,5rem)] w-[clamp(2.5rem,4vw,5rem)]"
+                  />
+                  <span className="min-w-0 font-display text-[clamp(1.1rem,1.5vw,2rem)] font-extrabold uppercase leading-[0.95] tracking-wide">
+                    {team.name}
+                  </span>
                 </span>
                 <span className="flex flex-col gap-[0.4vh]">
                   <span className="tabular text-[clamp(1.2rem,1.8vw,2.4rem)] font-semibold leading-none text-cream">
@@ -243,6 +251,11 @@ function SoldTakeover({ moment }: { moment: SoldMoment }) {
           <p className="mt-[4vh] font-display text-[clamp(1.25rem,1.9vw,2.4rem)] font-bold uppercase tracking-[0.16em] text-ink-2">
             to
           </p>
+          <TeamLogo
+            team={team}
+            sizes="20vh"
+            className="mt-[1.5vh] h-[clamp(6rem,18vh,14rem)] w-[clamp(6rem,18vh,14rem)] rounded-md"
+          />
           <p
             className="mt-[1vh] inline-block bg-night-3 py-[1.6vh] pl-[2.4vw] pr-[3vw] font-display text-[clamp(3rem,5.6vw,7.5rem)] font-black uppercase leading-[0.88] text-ink [text-wrap:balance]"
             style={{

@@ -4,6 +4,7 @@ import { ChevronDown, Crown, X } from 'lucide-react';
 import { Player, PlayerCategory, Team } from '@/types';
 import { AUCTION_RULES, CATEGORY_META, CATEGORY_ORDER } from '@/lib/constants';
 import { cn, formatMoney, scorebookName, titleCase } from '@/lib/utils';
+import { TeamLogo } from './TeamLogo';
 
 type Slot = { category: PlayerCategory; index: number; firstOfGroup: boolean; groupSize: number };
 
@@ -142,14 +143,21 @@ function LedgerGrid({
                 stage ? 'min-h-[clamp(5.5rem,14vh,9.5rem)] px-4 py-[1.2vh]' : 'min-h-[7.25rem] p-3',
               )}
             >
-              <span
-                title={team.name}
-                className={cn(
-                  'font-display font-extrabold uppercase leading-[0.95] tracking-wide text-ink',
-                  stage ? 'text-[clamp(1.1rem,min(1.6vw,2.9vh),2.1rem)]' : 'text-[17px]',
-                )}
-              >
-                {team.name}
+              <span className={cn('flex', stage ? 'items-start gap-2' : 'flex-col gap-1.5')}>
+                <TeamLogo
+                  team={team}
+                  sizes={stage ? '6vw' : '40px'}
+                  className={stage ? 'h-[clamp(2.5rem,min(4.5vw,7vh),5.5rem)] w-[clamp(2.5rem,min(4.5vw,7vh),5.5rem)]' : 'h-10 w-10'}
+                />
+                <span
+                  title={team.name}
+                  className={cn(
+                    'min-w-0 font-display font-extrabold uppercase leading-[0.95] tracking-wide text-ink [overflow-wrap:anywhere]',
+                    stage ? 'text-[clamp(1.1rem,min(1.6vw,2.9vh),2.1rem)]' : 'text-[16px]',
+                  )}
+                >
+                  {team.name}
+                </span>
               </span>
               <span className="flex flex-col gap-0.5">
                 <span className="flex items-baseline justify-between gap-2">
@@ -313,6 +321,7 @@ function LedgerStack({
             className="group [&_summary::-webkit-details-marker]:hidden"
           >
             <summary className="flex cursor-pointer list-none items-center gap-3 bg-night-3/60 px-4 py-3.5">
+              <TeamLogo team={team} sizes="56px" className="h-14 w-14" />
               <span className="min-w-0 flex-1">
                 <span className="block font-display text-xl font-extrabold uppercase leading-tight tracking-wide text-ink">
                   {team.name}
