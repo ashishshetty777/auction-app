@@ -28,7 +28,7 @@ A comprehensive cricket player auction management system built with Next.js, Typ
 
 ## Auction Rules
 
-- **Total Teams**: 7
+- **Total Teams**: 6
 - **Team Purse**: ₹2.25 Crore
 - **Players per Team**: exactly 11
 - **Bid step**: ₹1 Lakh per raise of the placard
@@ -47,13 +47,14 @@ Filling every place at base price costs ₹1.22 Cr, leaving ₹1.03 Cr for biddi
 An owner who also plays is added to their team before the auction (Players page, crown button). The deduction for their category comes off the purse and they fill one place in that category. One owner-player per team. Remove them from the squad ledger on the auction screen if needed.
 
 ## Teams
-1. Gujarat Lions
-2. Chhava Sena
-3. Team Lagaan
-4. Pratham 11
-5. Yohan's Warriors
-6. Khalsa Warriors
-7. Shree Siddhivinayak Strikers
+1. MI Samriddhi Paltan
+2. Siddhivinayak Royal Hunters
+3. Sher-E-Punjab
+4. Team Lagaan RCB
+5. CSK Trimurti Tigers
+6. Maratha Royals
+
+Names and logos are in `TEAMS` in `src/lib/constants.ts` (logos in `public/images/teams`). When the database has no teams, the app creates these six with full purses the first time it loads.
 
 ## Getting Started
 

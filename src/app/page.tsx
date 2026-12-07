@@ -10,6 +10,7 @@ import { formatMoney, titleCase } from '@/lib/utils';
 import { AppShell } from '@/components/AppShell';
 import { PoweredBy } from '@/components/PoweredBy';
 import { SeasonLogo } from '@/components/SeasonLogo';
+import { TeamLogo } from '@/components/TeamLogo';
 import { buttonVariants, Button } from '@/components/ui/button';
 import { Input, Field } from '@/components/ui/input';
 import { CategoryTag } from '@/components/ui/badge';
@@ -135,8 +136,11 @@ export default function Home() {
             <tbody>
               {(loading ? [] : teams).map(team => (
                 <tr key={team.id} className="border-b border-rule">
-                  <th scope="row" className="py-3 pr-3 font-display text-lg font-extrabold uppercase leading-tight tracking-wide text-ink">
-                    {team.name}
+                  <th scope="row" className="py-2 pr-3 font-display text-lg font-extrabold uppercase leading-tight tracking-wide text-ink">
+                    <span className="flex items-center gap-3">
+                      <TeamLogo team={team} sizes="44px" className="h-11 w-11" />
+                      {team.name}
+                    </span>
                   </th>
                   <td className="tabular py-3 pr-3 text-right font-semibold text-cream">
                     {formatMoney(team.remainingPurse)}

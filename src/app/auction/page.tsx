@@ -10,6 +10,7 @@ import { Player, PlayerCategory, Team } from '@/types';
 import { AppShell } from '@/components/AppShell';
 import { SquadLedger, SQUAD_SIZE } from '@/components/SquadLedger';
 import { PlayerPhoto } from '@/components/PlayerPhoto';
+import { TeamLogo } from '@/components/TeamLogo';
 import { Button } from '@/components/ui/button';
 import { Input, Field } from '@/components/ui/input';
 import { CategoryTag } from '@/components/ui/badge';
@@ -455,6 +456,7 @@ function SalePanel({
                 >
                   {i + 1}
                 </span>
+                <TeamLogo team={t} sizes="28px" className={cn('h-7 w-7', max <= 0 && 'opacity-40')} />
                 <span
                   className={cn(
                     'min-w-0 flex-1 truncate font-display text-[15px] font-bold uppercase tracking-wide',

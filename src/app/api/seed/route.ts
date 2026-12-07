@@ -5,7 +5,7 @@ import Team from '@/models/Team';
 import LastSale from '@/models/LastSale';
 import AuctionState from '@/models/AuctionState';
 import { PLAYERS_DATA } from '@/lib/players-seed';
-import { TEAM_NAMES, AUCTION_RULES } from '@/lib/constants';
+import { TEAMS, AUCTION_RULES } from '@/lib/constants';
 
 // Loads the original player list into an empty database. Players now come in
 // through registration, so this refuses to run over existing players unless
@@ -32,8 +32,8 @@ export async function POST(request: NextRequest) {
     await Player.insertMany(PLAYERS_DATA);
 
     // Seed teams
-    const initialTeams = TEAM_NAMES.map((name, index) => ({
-      id: `team-${index + 1}`,
+    const initialTeams = TEAMS.map(({ id, name }) => ({
+      id,
       name,
       purse: AUCTION_RULES.teamPurse,
       remainingPurse: AUCTION_RULES.teamPurse,

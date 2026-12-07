@@ -29,10 +29,11 @@ export const REGISTRATION = {
 };
 
 const LAKH = 100000;
+const TEAMS_COUNT = 6;
 
 // SCL Season 7 rules, from the committee's "Auction Rules & Regulations" sheet.
 export const AUCTION_RULES: AuctionRules = {
-  totalTeams: 7,
+  totalTeams: TEAMS_COUNT,
   teamPurse: 225 * LAKH, // ₹2.25 Cr
   minPlayers: 11,
   maxPlayers: 11,
@@ -61,15 +62,20 @@ export const AUCTION_RULES: AuctionRules = {
   },
 };
 
-export const TEAM_NAMES = [
-  "GUJARAT LIONS",
-  "CHHAVA SENA",
-  "TEAM LAGAAN",
-  "PRATHAM 11",
-  "YOHAN'S WARRIORS",
-  "KHALSA WARRIORS",
-  "SHREE SIDDHIVINAYAK STRIKERS",
+// Season 7 teams, in auction-console order (keys 1–6). Logos live in public/images/teams.
+export const TEAMS = [
+  { id: "team-1", name: "MI SAMRIDDHI PALTAN", logo: "/images/teams/mi-samriddhi-paltan.jpg" },
+  { id: "team-2", name: "SIDDHIVINAYAK ROYAL HUNTERS", logo: "/images/teams/siddhivinayak-royal-hunters.jpg" },
+  { id: "team-3", name: "SHER-E-PUNJAB", logo: "/images/teams/sher-e-punjab.jpg" },
+  { id: "team-4", name: "TEAM LAGAAN RCB", logo: "/images/teams/team-lagaan-rcb.jpg" },
+  { id: "team-5", name: "CSK TRIMURTI TIGERS", logo: "/images/teams/csk-trimurti-tigers.jpg" },
+  { id: "team-6", name: "MARATHA ROYALS", logo: "/images/teams/maratha-royals.jpg" },
 ];
+
+/** Logo for a stored team, matched by id or, failing that, by name. */
+export function teamLogo(team: { id: string; name: string }): string | undefined {
+  return (TEAMS.find(t => t.id === team.id && t.name === team.name) ?? TEAMS.find(t => t.name === team.name))?.logo;
+}
 
 /** Squad order, top to bottom, used everywhere categories are listed. */
 export const CATEGORY_ORDER: PlayerCategory[] = ["MARQUEE", "PLATINUM", "DIAMOND", "GOLD"];
