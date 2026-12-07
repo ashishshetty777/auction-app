@@ -31,9 +31,9 @@ A purpose-built tool for one community league's auction format. The rules are en
 - **Stack:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3, MongoDB via Mongoose, Vercel Blob for player photos, lucide-react icons. Deployed on Vercel.
 - **Screens:** Home (overview and rules), Players (search, filter by category, add, remove unsold, upload photos, view details), Team Auction (select player, max bid per team, record sale, undo last sale, team squads and purses, player view modal).
 - **Edit access:** client-side password gate (`NEXT_PUBLIC_LOCAL_PASSWORD`). Viewers are read-only. Destructive actions (reset database, delete player, undo sale) require edit mode and confirmation.
-- **2026 season rules** (in `src/lib/constants.ts`): 7 teams, ₹2 Cr purse each, squads of exactly 13 (1 Legend, 1 Youngstar, 2 Gold, 5 Silver, 4 Bronze). Minimum bids: Gold ₹15 L, Silver ₹10 L, Legend/Youngstar/Bronze ₹5 L.
-- **Terminology:** categories are LEGEND, YOUNGSTAR, GOLD, SILVER, BRONZE. Roles are Batsman, Bowler, Allrounder. Money is shown in Indian units (Lakhs, Crores).
-- **Open:** whether squads should ever allow 11 to 13 players (the README says 11–13, the code enforces 13). Fixed at 13 for now, to be decided later. The README's description of localStorage persistence is out of date; data lives in MongoDB.
+- **2027 season rules** (in `src/lib/constants.ts`): 7 teams, ₹2.25 Cr purse each, squads of exactly 11 (1 Marquee, 2 Platinum, 4 Diamond, 4 Gold). Base prices: Marquee ₹20 L, Platinum ₹15 L, Diamond ₹10 L, Gold ₹8 L. Bids rise in ₹1 L steps. Owner-cum-players join before the auction for a fixed deduction (Marquee ₹60 L, Platinum ₹30 L, Diamond ₹20 L, Gold ₹8 L; the committee sheet says Gold is "N/A", treated here as base price).
+- **Terminology:** categories are MARQUEE, PLATINUM, DIAMOND, GOLD (earlier seasons used LEGEND, YOUNGSTAR, GOLD, SILVER, BRONZE; players still on those are flagged "old" and must be re-picked). Roles are Batsman, Bowler, Allrounder. Money is shown in Indian units (Lakhs, Crores).
+- **Open:** the README's description of localStorage persistence is out of date; data lives in MongoDB.
 
 ## Brand Commitments
 
@@ -59,4 +59,4 @@ A purpose-built tool for one community league's auction format. The rules are en
 
 - Projected use: high contrast and large type for key auction information, robust to washed-out projectors and bright halls.
 - Category identity must not rely on colour alone (it is currently colour-coded); always pair it with a label.
-- Audience includes older residents (the Legend category covers players in their late 40s and up). Phone views should not depend on small text.
+- Audience includes older residents (earlier seasons had a Legend category for players in their late 40s and up). Phone views should not depend on small text.

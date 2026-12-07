@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, X } from 'lucide-react';
+import { ChevronDown, Crown, X } from 'lucide-react';
 import { Player, PlayerCategory, Team } from '@/types';
 import { AUCTION_RULES, CATEGORY_META, CATEGORY_ORDER } from '@/lib/constants';
 import { cn, formatMoney, scorebookName, titleCase } from '@/lib/utils';
@@ -19,6 +19,16 @@ const SLOTS: Slot[] = CATEGORY_ORDER.flatMap(category => {
 });
 
 const SQUAD_SIZE = AUCTION_RULES.maxPlayers;
+
+/** Owner-cum-player: joined before the auction for a fixed purse deduction. */
+function OwnerMark() {
+  return (
+    <>
+      <Crown aria-hidden className="ml-1 inline h-[0.85em] w-[0.85em] -translate-y-px text-cream" />
+      <span className="sr-only"> (owner-player)</span>
+    </>
+  );
+}
 
 function playerAt(team: Team, slot: Slot): Player | undefined {
   return team.players.filter(p => p.category === slot.category)[slot.index];
@@ -243,6 +253,7 @@ function LedgerGrid({
                         >
                           <span aria-hidden>{scorebookName(player.name)}</span>
                           <span className="sr-only">{titleCase(player.name)}</span>
+                          {player.isOwner && <OwnerMark />}
                         </span>
                         <span
                           className={cn(
@@ -342,6 +353,7 @@ function LedgerStack({
                       </span>
                       <span className="min-w-0 flex-1 font-condensed text-[16px] font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
                         {titleCase(player.name)}
+                        {player.isOwner && <OwnerMark />}
                       </span>
                       <span className="tabular shrink-0 font-semibold text-cream">
                         {formatMoney(player.soldAmount || 0)}

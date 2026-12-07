@@ -1,6 +1,6 @@
-import { Player } from '@/types';
+import { StoredPlayer } from '@/types';
 
-export const PLAYERS_DATA: Player[] = [
+export const PLAYERS_DATA: StoredPlayer[] = [
   {
     id: '1',
     name: 'AMIT MEHTA',

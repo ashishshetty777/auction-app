@@ -17,11 +17,10 @@ colors:
   ball-soft: "#ff8a90"
   turf: "#7ed957"
   cream: "#f7e6b5"
-  cat-legend: "#ff5aa8"
-  cat-youngstar: "#7ed957"
+  cat-marquee: "#ff5aa8"
+  cat-platinum: "#c3cce8"
+  cat-diamond: "#5fd4f5"
   cat-gold: "#f5c542"
-  cat-silver: "#c3cce8"
-  cat-bronze: "#ff8a3d"
 typography:
   display:
     fontFamily: "Big Shoulders Display, system-ui, sans-serif"
@@ -179,10 +178,10 @@ A night-stadium palette lifted from the league logo: navy ground, a magenta floo
 ### Secondary
 - **Scorebook Cream** (cream): money, and only money. Purses, max bids, base prices, hammer prices, and sold amounts are set in cream; so is the "Season 6" lexicon line. It is also the keyboard focus outline and the "on" fill of filter chips.
 - **Ball Red** (ball): the SOLD stamp on the stage, plus the danger button and the "reconnecting" dot. **Ball Pink** (ball-soft) is its text-weight companion on navy: error messages, danger-quiet buttons, remove-entry hovers, and the error toast icon.
-- **Turf Green** (turf): the "Live" connection dot and success toast. It shares its value with the Youngstar ink.
+- **Turf Green** (turf): the "Live" connection dot and success toast.
 
 ### Tertiary: Category Inks
-- **Legend Pink** (cat-legend), **Youngstar Turf** (cat-youngstar), **Gold** (cat-gold), **Steel Silver** (cat-silver), **Bronze Orange** (cat-bronze): category identity. They appear as a solid tag with navy text, as a 10px square swatch beside the written label in ledger row headers and filter chips, as a dashed outline marking open places, and as a low-strength wash (13–16% alpha, defined beside each ink in the category metadata) behind filled ledger lines.
+- **Marquee Pink** (cat-marquee), **Platinum Steel** (cat-platinum), **Diamond Ice** (cat-diamond), **Gold** (cat-gold): category identity. They appear as a solid tag with navy text, as a 10px square swatch beside the written label in ledger row headers and filter chips, as a dashed outline marking open places, and as a low-strength wash (13–16% alpha, defined beside each ink in the category metadata) behind filled ledger lines.
 
 ### Neutral
 - **Night** (night): page ground, input wells, unselected team keys, the SOLD takeover backdrop.
@@ -193,7 +192,7 @@ A night-stadium palette lifted from the league logo: navy ground, a magenta floo
 - **Floodlit Ink** (ink), **Muted Ink** (ink-2), **Faint Ink** (ink-3): primary text, secondary text and labels, then hints, placeholders, and disabled or "can't bid" states.
 
 ### Named Rules
-**The Labelled Ink Rule.** A category colour never appears without its written name (Legend, Youngstar, Gold, Silver, Bronze) somewhere in the same row or tag. In ledger rows where the label is shown only once per group, the other rows carry it as screen-reader text.
+**The Labelled Ink Rule.** A category colour never appears without its written name (Marquee, Platinum, Diamond, Gold) somewhere in the same row or tag. In ledger rows where the label is shown only once per group, the other rows carry it as screen-reader text.
 
 **The Cream Is Money Rule.** If a number is a rupee amount, it is cream. Counts (2/13, 18 sold) are ink or muted ink, never cream.
 

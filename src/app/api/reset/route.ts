@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   try {
     await connectDB();
     await Promise.all([
-      Player.updateMany({}, { $unset: { teamId: '', soldAmount: '' } }),
+      Player.updateMany({}, { $unset: { teamId: '', soldAmount: '', isOwner: '' } }),
       Team.updateMany(
         {},
         {
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
             purse: AUCTION_RULES.teamPurse,
             remainingPurse: AUCTION_RULES.teamPurse,
             players: [],
-            categoryCount: { LEGEND: 0, YOUNGSTAR: 0, GOLD: 0, SILVER: 0, BRONZE: 0 },
+            categoryCount: { MARQUEE: 0, PLATINUM: 0, DIAMOND: 0, GOLD: 0 },
           },
         },
       ),

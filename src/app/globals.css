@@ -28,11 +28,10 @@
     --cream: #f7e6b5;
 
     /* Category inks — always paired with a written label */
-    --cat-legend: #ff5aa8;
-    --cat-youngstar: #7ed957;
+    --cat-marquee: #ff5aa8;
+    --cat-platinum: #c3cce8;
+    --cat-diamond: #5fd4f5;
     --cat-gold: #f5c542;
-    --cat-silver: #c3cce8;
-    --cat-bronze: #ff8a3d;
   }
 
   html {

@@ -10,7 +10,7 @@ A comprehensive cricket player auction management system built with Next.js, Typ
 - Display of auction rules and team information
 
 ### 2. Players Screen
-- View all players with their categories (Legend, Youngstar, Gold, Silver, Bronze)
+- View all players with their categories (Marquee, Platinum, Diamond, Gold)
 - Search players by name
 - Filter players by category
 - Add new players to the database
@@ -29,20 +29,22 @@ A comprehensive cricket player auction management system built with Next.js, Typ
 ## Auction Rules
 
 - **Total Teams**: 7
-- **Team Purse**: 2 Crores (₹20,000,000)
-- **Players per Team**: Min 11, Max 13
+- **Team Purse**: ₹2.25 Crore
+- **Players per Team**: exactly 11
+- **Bid step**: ₹1 Lakh per raise of the placard
 
-### Category Limits (Required/Max)
-- **Legend**: 1 player (required)
-- **Youngstar**: 1 player (required)
-- **Gold**: 2 players (required minimum and maximum)
-- **Silver**: 5 players (required minimum and maximum)
-- **Bronze**: 4 players (required minimum and maximum to reach 13 total)
+### Category places and base prices (Season 7)
+| Category | Places | Base price | Owner-player deduction |
+|---|---|---|---|
+| Marquee | 1 | ₹20 L | ₹60 L |
+| Platinum | 2 | ₹15 L | ₹30 L |
+| Diamond | 4 | ₹10 L | ₹20 L |
+| Gold | 4 | ₹8 L | ₹8 L |
 
-### Minimum Bid Amounts
-- **Gold**: ₹15 Lakhs
-- **Silver**: ₹10 Lakhs
-- **Legend, Youngstar, Bronze**: ₹5 Lakhs each
+Filling every place at base price costs ₹1.22 Cr, leaving ₹1.03 Cr for bidding above base.
+
+### Owner-cum-player
+An owner who also plays is added to their team before the auction (Players page, crown button). The deduction for their category comes off the purse and they fill one place in that category. One owner-player per team. Remove them from the squad ledger on the auction screen if needed.
 
 ## Teams
 1. Gujarat Lions
@@ -129,8 +131,8 @@ src/
 ### Smart Bid Calculation
 The app automatically calculates the maximum bid each team can make for a player based on:
 - Remaining team purse
-- Category limits (required minimums: 2 Gold, 4 Silver, 1 Legend, 1 Youngstar, 4 Bronze)
-- Total player count limits (11-13 players)
+- Category limits (exactly 1 Marquee, 2 Platinum, 4 Diamond, 4 Gold)
+- Total player count (exactly 11)
 - Minimum budget needed to fulfill all category requirements
 - Reserve budget for remaining mandatory players
 

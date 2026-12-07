@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useAuction } from '@/lib/auction-context';
 import { useEditAuth } from '@/providers/EditAuthProvider';
 import { cn, formatMoney, sortPlayersByName, titleCase } from '@/lib/utils';
-import { AUCTION_RULES, CATEGORY_META, CATEGORY_ORDER } from '@/lib/constants';
+import { AUCTION_RULES, CATEGORY_META, CATEGORY_ORDER, isCurrentCategory } from '@/lib/constants';
 import { Player, PlayerCategory, Team } from '@/types';
 import { AppShell } from '@/components/AppShell';
 import { SquadLedger, SQUAD_SIZE } from '@/components/SquadLedger';
@@ -217,7 +218,13 @@ export default function AuctionPage() {
         {confirm && (
           <DialogContent className="max-w-md" onClose={() => setConfirm(null)}>
             <DialogHeader>
-              <DialogTitle>{confirm.kind === 'undo' ? 'Undo last sale?' : 'Remove this sale?'}</DialogTitle>
+              <DialogTitle>
+                {confirm.kind === 'undo'
+                  ? 'Undo last sale?'
+                  : confirm.player.isOwner
+                    ? 'Remove this owner-player?'
+                    : 'Remove this sale?'}
+              </DialogTitle>
               <DialogDescription>
                 {titleCase(confirm.player.name)} goes back into the pool and{' '}
                 {titleCase(confirm.team.name)} gets{' '}
@@ -365,9 +372,11 @@ function SalePanel({
       ? null
       : amount < base
         ? `Below the ${formatMoney(base)} base price.`
-        : amount > maxBid
-          ? `${titleCase(team.name)} can bid at most ${formatMoney(maxBid)}.`
-          : null;
+        : amount % AUCTION_RULES.bidStep !== 0
+          ? `Bids go up in steps of ${formatMoney(AUCTION_RULES.bidStep)}.`
+          : amount > maxBid
+            ? `${titleCase(team.name)} can bid at most ${formatMoney(maxBid)}.`
+            : null;
   const ready = !!team && !!lakhs && !amountError && amount > 0;
 
   const chooseTeam = (id: string) => {
@@ -479,8 +488,8 @@ function SalePanel({
         error={amountError}
         hint={
           team
-            ? `Base ${formatMoney(base)} · ${titleCase(team.name)} can go to ${formatMoney(maxBid)}`
-            : `Base ${formatMoney(base)} · pick the team first`
+            ? `Base ${formatMoney(base)} · ${formatMoney(AUCTION_RULES.bidStep)} steps · ${titleCase(team.name)} can go to ${formatMoney(maxBid)}`
+            : `Base ${formatMoney(base)} · ${formatMoney(AUCTION_RULES.bidStep)} steps · pick the team first`
         }
       >
         <div className="relative">
@@ -491,8 +500,8 @@ function SalePanel({
             ref={amountRef}
             id="hammer-price"
             type="number"
-            inputMode="decimal"
-            step="0.5"
+            inputMode="numeric"
+            step={AUCTION_RULES.bidStep / 100000}
             min={base / 100000}
             value={lakhs}
             onChange={e => setLakhs(e.target.value)}
@@ -544,7 +553,12 @@ function PlayerPicker({
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
 
-  const pool = useMemo(() => sortPlayersByName(players.filter(p => !p.teamId)), [players]);
+  // Players still on an earlier season's category are re-picked on the Players page first.
+  const pool = useMemo(
+    () => sortPlayersByName(players.filter(p => !p.teamId && isCurrentCategory(p.category))),
+    [players],
+  );
+  const needsCategory = players.filter(p => !p.teamId && !isCurrentCategory(p.category)).length;
   const results = pool.filter(
     p =>
       (category === 'ALL' || p.category === category) &&
@@ -669,6 +683,16 @@ function PlayerPicker({
           ))
         )}
       </ul>
+      {needsCategory > 0 && (
+        <p className="mt-2 text-sm text-ink-3">
+          {needsCategory} {needsCategory === 1 ? 'player still has' : 'players still have'} an old category and{' '}
+          {needsCategory === 1 ? 'isn’t' : 'aren’t'} listed. Set it on the{' '}
+          <Link href="/players" className="font-semibold text-ink-2 underline underline-offset-2">
+            Players
+          </Link>{' '}
+          page.
+        </p>
+      )}
     </div>
   );
 }
