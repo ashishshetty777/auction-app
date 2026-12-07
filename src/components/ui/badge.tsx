@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CATEGORY_META } from "@/lib/constants";
-import { PlayerCategory } from "@/types";
+import { CATEGORY_META, isCurrentCategory } from "@/lib/constants";
+import { LegacyCategory, PlayerCategory } from "@/types";
 
 /** Category tag: a solid ink chip with night text. The label is always written out. */
 function CategoryTag({
@@ -9,11 +9,15 @@ function CategoryTag({
   size = "sm",
   className,
 }: {
-  category: PlayerCategory;
+  category: PlayerCategory | LegacyCategory;
   size?: "sm" | "md" | "lg" | "stage";
   className?: string;
 }) {
-  const meta = CATEGORY_META[category];
+  // An earlier season's category: show it plainly so the admin knows to re-pick it.
+  const meta = (isCurrentCategory(category) ? CATEGORY_META[category] : null) ?? {
+    label: `${String(category).toLowerCase()} · old`,
+    fill: "bg-transparent border border-dashed border-ink-3 !text-ink-2",
+  };
   return (
     <span
       className={cn(

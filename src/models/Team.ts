@@ -9,11 +9,10 @@ const TeamSchema = new Schema<TeamType>(
     remainingPurse: { type: Number, required: true },
     players: [{ type: Schema.Types.Mixed }],
     categoryCount: {
-      LEGEND: { type: Number, default: 0 },
-      YOUNGSTAR: { type: Number, default: 0 },
+      MARQUEE: { type: Number, default: 0 },
+      PLATINUM: { type: Number, default: 0 },
+      DIAMOND: { type: Number, default: 0 },
       GOLD: { type: Number, default: 0 },
-      SILVER: { type: Number, default: 0 },
-      BRONZE: { type: Number, default: 0 },
     },
   },
   {

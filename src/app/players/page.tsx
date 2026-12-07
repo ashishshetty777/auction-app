@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useAuction } from '@/lib/auction-context';
 import { useEditAuth } from '@/providers/EditAuthProvider';
 import { cn, formatMoney, sortPlayersByName, titleCase } from '@/lib/utils';
-import { CATEGORY_META, CATEGORY_ORDER, REGISTRATION, SEASON } from '@/lib/constants';
+import { AUCTION_RULES, CATEGORY_META, CATEGORY_ORDER, REGISTRATION, SEASON, isCurrentCategory } from '@/lib/constants';
 import { ageOn, toStoredDate } from '@/lib/registration';
 import { toJpeg } from '@/lib/photo';
 import { DateOfBirthSelect } from '@/components/ui/date-of-birth';
@@ -24,7 +24,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Player, PlayerCategory, PlayingRole } from '@/types';
-import { Plus, Trash2, Search, Pencil, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Search, Pencil, Loader2, Crown } from 'lucide-react';
 
 type StatusFilter = 'ALL' | 'POOL' | 'SOLD';
 
@@ -36,11 +36,12 @@ const EMPTY_PLAYER = {
   flatNumber: '',
   dateOfBirth: '',
   age: 0,
-  category: 'BRONZE' as PlayerCategory,
+  category: 'GOLD' as PlayerCategory,
 };
 
 export default function PlayersPage() {
-  const { players, teams, loading, addPlayer, removePlayer, updatePlayer } = useAuction();
+  const { players, teams, loading, addPlayer, removePlayer, updatePlayer, assignOwnerPlayer, getMaxBid } =
+    useAuction();
   const { isEditable } = useEditAuth();
   const toast = useToast();
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -49,7 +50,10 @@ export default function PlayersPage() {
   const [confirmImageDelete, setConfirmImageDelete] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterCategory, setFilterCategory] = useState<PlayerCategory | 'ALL'>('ALL');
+  const [filterCategory, setFilterCategory] = useState<PlayerCategory | 'ALL' | 'OLD'>('ALL');
+  const [owning, setOwning] = useState<Player | null>(null);
+  const [ownerTeamId, setOwnerTeamId] = useState('');
+  const [ownerBusy, setOwnerBusy] = useState(false);
   const [filterStatus, setFilterStatus] = useState<StatusFilter>('ALL');
   const [newPlayer, setNewPlayer] = useState(EMPTY_PLAYER);
   const [addError, setAddError] = useState<string | null>(null);
@@ -60,7 +64,10 @@ export default function PlayersPage() {
         .toLowerCase()
         .includes(searchTerm.trim().toLowerCase());
       const matchesCategory =
-        filterCategory === 'ALL' || player.category === filterCategory;
+        filterCategory === 'ALL' ||
+        (filterCategory === 'OLD'
+          ? !isCurrentCategory(player.category)
+          : player.category === filterCategory);
       const matchesStatus =
         filterStatus === 'ALL' ||
         (filterStatus === 'SOLD' ? !!player.teamId : !player.teamId);
@@ -69,6 +76,38 @@ export default function PlayersPage() {
   );
 
   const soldTotal = players.filter(p => p.teamId).length;
+  const oldCategoryTotal = players.filter(p => !isCurrentCategory(p.category)).length;
+  // A team can have one owner-player, and only if it can still fill its squad after the deduction.
+  const ownerOptions = owning
+    ? teams.map(t => {
+        const deduction = AUCTION_RULES.ownerDeduction[owning.category];
+        const reason = t.players.some(p => p.isOwner)
+          ? 'Has an owner-player'
+          : getMaxBid(t.id, owning.category) < deduction
+            ? `${CATEGORY_META[owning.category].label} full or purse too low`
+            : null;
+        return { team: t, reason };
+      })
+    : [];
+
+  const handleAssignOwner = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!owning || !ownerTeamId || ownerBusy) return;
+    setOwnerBusy(true);
+    const ok = await assignOwnerPlayer(owning.id, ownerTeamId);
+    setOwnerBusy(false);
+    if (ok) {
+      toast({
+        tone: 'success',
+        title: `${titleCase(owning.name)} joins ${teamName(ownerTeamId)} as owner-player`,
+        detail: `${formatMoney(AUCTION_RULES.ownerDeduction[owning.category])} taken from the purse`,
+      });
+      setOwning(null);
+      setOwnerTeamId('');
+    } else {
+      toast({ tone: 'error', title: 'Owner-player wasn’t added', detail: 'Refresh and try again.' });
+    }
+  };
 
   const handleAddPlayer = (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +137,7 @@ export default function PlayersPage() {
 
   const handleUpdatePlayer = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingPlayer) return;
+    if (!editingPlayer || !isCurrentCategory(editingPlayer.category)) return;
 
     await updatePlayer(editingPlayer.id, {
       name: editingPlayer.name,
@@ -262,6 +301,22 @@ export default function PlayersPage() {
                 </button>
               );
             })}
+            {oldCategoryTotal > 0 && (
+              <button
+                type="button"
+                aria-pressed={filterCategory === 'OLD'}
+                onClick={() => setFilterCategory('OLD')}
+                className={cn(
+                  'inline-flex h-10 items-center gap-1.5 rounded-full border border-dashed px-3.5 text-sm font-semibold transition-colors',
+                  filterCategory === 'OLD'
+                    ? 'border-cream bg-cream text-night'
+                    : 'border-ink-3 text-ink-2 hover:text-ink',
+                )}
+              >
+                Old category
+                <span className="tabular">{oldCategoryTotal}</span>
+              </button>
+            )}
           </div>
           <div
             role="group"
@@ -343,7 +398,7 @@ export default function PlayersPage() {
               <div className="col-start-2 col-end-4 min-w-0 md:col-auto">
                 {player.teamId ? (
                   <p className="truncate text-sm">
-                    <StatusPill tone="sold" className="mr-2">Sold</StatusPill>
+                    <StatusPill tone="sold" className="mr-2">{player.isOwner ? 'Owner' : 'Sold'}</StatusPill>
                     <span className="text-ink">{teamName(player.teamId)}</span>
                     {' · '}
                     <span className="tabular font-semibold text-cream">
@@ -357,6 +412,20 @@ export default function PlayersPage() {
               <div className="col-start-3 row-start-1 flex justify-end gap-1 md:col-auto md:row-auto">
                 {isEditable && !player.teamId && (
                   <>
+                    {isCurrentCategory(player.category) && teams.length > 0 && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          setOwnerTeamId('');
+                          setOwning(player);
+                        }}
+                        title={`Make ${player.name} an owner-player`}
+                      >
+                        <Crown />
+                        <span className="sr-only">Make {player.name} an owner-player</span>
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="icon"
@@ -548,9 +617,14 @@ export default function PlayersPage() {
                   <Field id="edit-category" label="Category">
                     <Select
                       id="edit-category"
-                      value={editingPlayer.category}
+                      value={isCurrentCategory(editingPlayer.category) ? editingPlayer.category : ''}
                       onChange={e => setEditingPlayer({ ...editingPlayer, category: e.target.value as PlayerCategory })}
                     >
+                      {!isCurrentCategory(editingPlayer.category) && (
+                        <option value="" disabled>
+                          Choose a category
+                        </option>
+                      )}
                       {CATEGORY_ORDER.map(c => (
                         <option key={c} value={c}>{CATEGORY_META[c].label}</option>
                       ))}
@@ -623,7 +697,7 @@ export default function PlayersPage() {
                 <Button variant="ghost" onClick={() => setEditingPlayer(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary">
+                <Button type="submit" variant="primary" disabled={!isCurrentCategory(editingPlayer.category)}>
                   Save changes
                 </Button>
               </DialogFooter>
@@ -650,6 +724,54 @@ export default function PlayersPage() {
                 Remove player
               </Button>
             </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
+
+      {/* Owner-cum-player */}
+      <Dialog open={!!owning} onOpenChange={open => !open && setOwning(null)}>
+        {owning && isCurrentCategory(owning.category) && (
+          <DialogContent className="max-w-md" onClose={() => setOwning(null)}>
+            <DialogHeader>
+              <DialogTitle>{titleCase(owning.name)} as owner-player</DialogTitle>
+              <DialogDescription>
+                Joins the owner’s team before the auction as their{' '}
+                {CATEGORY_META[owning.category].label} pick.{' '}
+                <span className="tabular font-semibold text-cream">
+                  {formatMoney(AUCTION_RULES.ownerDeduction[owning.category])}
+                </span>{' '}
+                comes off that team’s purse. Confirm with the committee first.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleAssignOwner} className="mt-5 grid gap-4">
+              <Field id="owner-team" label="Owner’s team">
+                <Select
+                  id="owner-team"
+                  data-autofocus
+                  value={ownerTeamId}
+                  onChange={e => setOwnerTeamId(e.target.value)}
+                >
+                  <option value="" disabled>
+                    Choose a team
+                  </option>
+                  {ownerOptions.map(({ team, reason }) => (
+                    <option key={team.id} value={team.id} disabled={!!reason}>
+                      {titleCase(team.name)}
+                      {reason ? ` (${reason})` : ''}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <DialogFooter>
+                <Button variant="ghost" onClick={() => setOwning(null)}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" disabled={!ownerTeamId || ownerBusy}>
+                  {ownerBusy ? <Loader2 className="animate-spin" /> : <Crown />}
+                  Add to team
+                </Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
         )}
       </Dialog>

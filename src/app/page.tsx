@@ -173,6 +173,7 @@ export default function Home() {
           <p className="mt-2 text-[15px] text-ink-2">
             Every team has a <span className="tabular font-semibold text-cream">{formatMoney(AUCTION_RULES.teamPurse)}</span> purse
             and must finish with exactly <span className="tabular font-semibold text-ink">{squadSize}</span> players.
+            Each raise of the placard adds <span className="tabular font-semibold text-cream">{formatMoney(AUCTION_RULES.bidStep)}</span>.
             The console only offers a team a price it can afford while still filling every place.
           </p>
           <table className="mt-4 w-full border-collapse text-left">
@@ -180,7 +181,8 @@ export default function Home() {
               <tr className="border-b border-rule-strong text-sm text-ink-3">
                 <th scope="col" className="py-2 pr-3 font-semibold">Category</th>
                 <th scope="col" className="py-2 pr-3 text-right font-semibold">Places</th>
-                <th scope="col" className="py-2 text-right font-semibold">Base price</th>
+                <th scope="col" className="py-2 pr-3 text-right font-semibold">Base price</th>
+                <th scope="col" className="py-2 text-right font-semibold">Owner-player</th>
               </tr>
             </thead>
             <tbody>
@@ -192,13 +194,20 @@ export default function Home() {
                   <td className="tabular py-3 pr-3 text-right text-ink">
                     {AUCTION_RULES.categoryLimits[c].max}
                   </td>
-                  <td className="tabular py-3 text-right font-semibold text-cream">
+                  <td className="tabular py-3 pr-3 text-right font-semibold text-cream">
                     {formatMoney(AUCTION_RULES.minBidAmount[c])}
+                  </td>
+                  <td className="tabular py-3 text-right font-semibold text-cream">
+                    {formatMoney(AUCTION_RULES.ownerDeduction[c])}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="mt-3 text-sm text-ink-3">
+            An owner who also plays joins their team before the auction; the owner-player amount
+            comes off that team’s purse.
+          </p>
         </section>
       </div>
 

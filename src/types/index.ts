@@ -1,4 +1,7 @@
-export type PlayerCategory = "LEGEND" | "YOUNGSTAR" | "GOLD" | "SILVER" | "BRONZE";
+export type PlayerCategory = "MARQUEE" | "PLATINUM" | "DIAMOND" | "GOLD";
+
+/** Categories from earlier seasons. Players still carrying one need re-categorising. */
+export type LegacyCategory = "LEGEND" | "YOUNGSTAR" | "SILVER" | "BRONZE";
 
 export type PlayingRole = "Batsman" | "Bowler" | "Allrounder";
 
@@ -19,6 +22,8 @@ export interface Player {
   bowlingStyle?: 'Left' | 'Right' | 'None';
   /** Set when the player came in through the registration form */
   registrationId?: string;
+  /** Owner-cum-player: placed in the team before the auction for a fixed purse deduction */
+  isOwner?: boolean;
 }
 
 export interface Team {
@@ -27,13 +32,7 @@ export interface Team {
   purse: number;
   remainingPurse: number;
   players: Player[];
-  categoryCount: {
-    LEGEND: number;
-    YOUNGSTAR: number;
-    GOLD: number;
-    SILVER: number;
-    BRONZE: number;
-  };
+  categoryCount: Record<PlayerCategory, number>;
 }
 
 export interface AuctionRules {
@@ -41,20 +40,12 @@ export interface AuctionRules {
   teamPurse: number;
   minPlayers: number;
   maxPlayers: number;
-  categoryLimits: {
-    LEGEND: { min: number; max: number };
-    YOUNGSTAR: { min: number; max: number };
-    GOLD: { min: number; max: number };
-    SILVER: { min: number; max: number };
-    BRONZE: { min: number; max: number };
-  };
-  minBidAmount: {
-    LEGEND: number;
-    YOUNGSTAR: number;
-    GOLD: number;
-    SILVER: number;
-    BRONZE: number;
-  };
+  categoryLimits: Record<PlayerCategory, { min: number; max: number }>;
+  minBidAmount: Record<PlayerCategory, number>;
+  /** Every raise of the placard adds this much */
+  bidStep: number;
+  /** Taken from the purse before the auction when an owner plays for their team */
+  ownerDeduction: Record<PlayerCategory, number>;
 }
 
 export interface CurrentAuction {
@@ -69,3 +60,8 @@ export interface LastSale {
   amount: number;
   timestamp: number;
 }
+
+/** A player as stored, which may still carry an earlier season's category. */
+export type StoredPlayer = Omit<Player, "category"> & {
+  category: PlayerCategory | LegacyCategory;
+};

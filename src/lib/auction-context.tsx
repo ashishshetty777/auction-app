@@ -1,8 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { Player, Team, CurrentAuction, LastSale } from '@/types';
-import { AUCTION_RULES } from './constants';
+import { Player, PlayerCategory, Team, CurrentAuction, LastSale } from '@/types';
+import { AUCTION_RULES, CATEGORY_ORDER, isCurrentCategory } from './constants';
 
 interface AuctionContextType {
   players: Player[];
@@ -23,6 +23,7 @@ interface AuctionContextType {
   lastSale: LastSale | null;
   reverseLastSale: () => Promise<boolean>;
   removePlayerFromTeam: (playerId: string) => Promise<boolean>;
+  assignOwnerPlayer: (playerId: string, teamId: string) => Promise<boolean>;
   refreshData: () => Promise<void>;
 }
 
@@ -214,93 +215,40 @@ export function AuctionProvider({ children }: { children: React.ReactNode }) {
     const player = playerId ? players.find(p => p.id === playerId) : null;
     setCurrentAuction({
       playerId,
-      currentBid: player ? AUCTION_RULES.minBidAmount[player.category] : 0,
+      currentBid: player ? AUCTION_RULES.minBidAmount[player.category] ?? 0 : 0,
       biddingTeamId: null,
     });
     writeAuctionState(playerId);
   };
 
+  // The most a team can pay for one more player in `category` while still
+  // keeping the base price for every place it has left to fill.
   const getMaxBid = (teamId: string, category: Player['category']): number => {
     const team = teams.find(t => t.id === teamId);
-    if (!team) return 0;
+    if (!team || !isCurrentCategory(category)) return 0;
 
-    const totalPlayers = team.players.length;
-    const categoryCount = team.categoryCount[category];
-    const categoryLimit = AUCTION_RULES.categoryLimits[category];
+    const count = (c: PlayerCategory) => team.categoryCount[c] ?? 0;
+    if (count(category) >= AUCTION_RULES.categoryLimits[category].max) return 0;
+    if (team.players.length >= AUCTION_RULES.maxPlayers) return 0;
 
-    if (categoryCount >= categoryLimit.max) return 0;
-    if (totalPlayers >= AUCTION_RULES.maxPlayers) return 0;
-
+    let placesStillNeeded = 0;
     let minBudgetNeeded = 0;
+    for (const c of CATEGORY_ORDER) {
+      const owned = count(c) + (c === category ? 1 : 0);
+      const missing = Math.max(0, AUCTION_RULES.categoryLimits[c].min - owned);
+      placesStillNeeded += missing;
+      minBudgetNeeded += missing * AUCTION_RULES.minBidAmount[c];
+    }
 
-    const remainingGold = Math.max(
+    // Any places beyond the category minimums are filled at the cheapest base price.
+    const cheapest = Math.min(...CATEGORY_ORDER.map(c => AUCTION_RULES.minBidAmount[c]));
+    const extraPlaces = Math.max(
       0,
-      AUCTION_RULES.categoryLimits.GOLD.min - team.categoryCount.GOLD,
+      AUCTION_RULES.minPlayers - (team.players.length + 1) - placesStillNeeded,
     );
-    const remainingSilver = Math.max(
-      0,
-      AUCTION_RULES.categoryLimits.SILVER.min - team.categoryCount.SILVER,
-    );
-    const remainingLegend = Math.max(
-      0,
-      AUCTION_RULES.categoryLimits.LEGEND.min - team.categoryCount.LEGEND,
-    );
-    const remainingYoungstar = Math.max(
-      0,
-      AUCTION_RULES.categoryLimits.YOUNGSTAR.min - team.categoryCount.YOUNGSTAR,
-    );
-    const remainingBronze = Math.max(
-      0,
-      AUCTION_RULES.categoryLimits.BRONZE.min - team.categoryCount.BRONZE,
-    );
+    minBudgetNeeded += extraPlaces * cheapest;
 
-    const adjustedRemainingGold =
-      category === 'GOLD' ? Math.max(0, remainingGold - 1) : remainingGold;
-    const adjustedRemainingSilver =
-      category === 'SILVER'
-        ? Math.max(0, remainingSilver - 1)
-        : remainingSilver;
-    const adjustedRemainingLegend =
-      category === 'LEGEND'
-        ? Math.max(0, remainingLegend - 1)
-        : remainingLegend;
-    const adjustedRemainingYoungstar =
-      category === 'YOUNGSTAR'
-        ? Math.max(0, remainingYoungstar - 1)
-        : remainingYoungstar;
-    const adjustedRemainingBronze =
-      category === 'BRONZE'
-        ? Math.max(0, remainingBronze - 1)
-        : remainingBronze;
-
-    minBudgetNeeded += adjustedRemainingGold * AUCTION_RULES.minBidAmount.GOLD;
-    minBudgetNeeded +=
-      adjustedRemainingSilver * AUCTION_RULES.minBidAmount.SILVER;
-    minBudgetNeeded +=
-      adjustedRemainingLegend * AUCTION_RULES.minBidAmount.LEGEND;
-    minBudgetNeeded +=
-      adjustedRemainingYoungstar * AUCTION_RULES.minBidAmount.YOUNGSTAR;
-    minBudgetNeeded +=
-      adjustedRemainingBronze * AUCTION_RULES.minBidAmount.BRONZE;
-
-    const requiredPlayers =
-      adjustedRemainingGold +
-      adjustedRemainingSilver +
-      adjustedRemainingLegend +
-      adjustedRemainingYoungstar +
-      adjustedRemainingBronze;
-
-    const totalAfterPurchase = totalPlayers + 1;
-    const additionalPlayersNeeded = Math.max(
-      0,
-      AUCTION_RULES.minPlayers - totalAfterPurchase - requiredPlayers,
-    );
-    minBudgetNeeded +=
-      additionalPlayersNeeded * AUCTION_RULES.minBidAmount.BRONZE;
-
-    const availableForThisPlayer = team.remainingPurse - minBudgetNeeded;
-
-    return Math.max(0, availableForThisPlayer);
+    return Math.max(0, team.remainingPurse - minBudgetNeeded);
   };
 
   const addPlayerToTeamUnguarded = async (
@@ -314,6 +262,7 @@ export function AuctionProvider({ children }: { children: React.ReactNode }) {
     if (!player || !team) return false;
     if (player.teamId) return false;
     if (amount < AUCTION_RULES.minBidAmount[player.category]) return false;
+    if (amount % AUCTION_RULES.bidStep !== 0) return false;
 
     const maxBid = getMaxBid(teamId, player.category);
     if (amount > maxBid) return false;
@@ -387,6 +336,59 @@ export function AuctionProvider({ children }: { children: React.ReactNode }) {
       return true;
     } catch (error) {
       console.error('Error adding player to team:', error);
+      return false;
+    }
+  };
+
+  // Owner-cum-player: joins the team before the auction, and the fixed
+  // deduction for their category comes off the purse. Not a sale, so it is
+  // not on the undo stack; take it back with removePlayerFromTeam.
+  const assignOwnerPlayerUnguarded = async (
+    playerId: string,
+    teamId: string,
+  ): Promise<boolean> => {
+    const player = players.find(p => p.id === playerId);
+    const team = teams.find(t => t.id === teamId);
+
+    if (!player || !team || player.teamId) return false;
+    if (!isCurrentCategory(player.category)) return false;
+    if (team.players.some(p => p.isOwner)) return false;
+
+    const amount = AUCTION_RULES.ownerDeduction[player.category];
+    if (amount > getMaxBid(teamId, player.category)) return false;
+
+    try {
+      const updatedPlayer = { ...player, teamId, soldAmount: amount, isOwner: true };
+      const playerRes = await fetch(`/api/players/${playerId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedPlayer),
+      });
+      const playerData = await playerRes.json();
+      if (!playerData.success) return false;
+
+      const updatedTeam = {
+        ...team,
+        players: [...team.players, updatedPlayer],
+        remainingPurse: team.remainingPurse - amount,
+        categoryCount: {
+          ...team.categoryCount,
+          [player.category]: (team.categoryCount[player.category] ?? 0) + 1,
+        },
+      };
+      const teamRes = await fetch(`/api/teams/${teamId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedTeam),
+      });
+      const teamData = await teamRes.json();
+      if (!teamData.success) return false;
+
+      setPlayers(prev => prev.map(p => (p.id === playerId ? updatedPlayer : p)));
+      setTeams(prev => prev.map(t => (t.id === teamId ? updatedTeam : t)));
+      return true;
+    } catch (error) {
+      console.error('Error assigning owner-player:', error);
       return false;
     }
   };
@@ -483,6 +485,7 @@ export function AuctionProvider({ children }: { children: React.ReactNode }) {
         ...player,
         teamId: null,
         soldAmount: null,
+        isOwner: null,
       };
       const playerRes = await fetch(`/api/players/${playerId}`, {
         method: 'PUT',
@@ -556,6 +559,7 @@ export function AuctionProvider({ children }: { children: React.ReactNode }) {
   const addPlayerToTeam = guarded(addPlayerToTeamUnguarded);
   const reverseLastSale = guarded(reverseLastSaleUnguarded);
   const removePlayerFromTeam = guarded(removePlayerFromTeamUnguarded);
+  const assignOwnerPlayer = guarded(assignOwnerPlayerUnguarded);
 
   return (
     <AuctionContext.Provider
@@ -574,6 +578,7 @@ export function AuctionProvider({ children }: { children: React.ReactNode }) {
         lastSale,
         reverseLastSale,
         removePlayerFromTeam,
+        assignOwnerPlayer,
         refreshData,
       }}
     >

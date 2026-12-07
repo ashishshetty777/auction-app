@@ -11,13 +11,19 @@ const PlayerSchema = new Schema<PlayerType>(
     flatNumber: { type: String, required: true },
     dateOfBirth: { type: String, required: true },
     age: { type: Number, required: true },
-    category: { type: String, required: true, enum: ['LEGEND', 'YOUNGSTAR', 'GOLD', 'SILVER', 'BRONZE'] },
+    // Earlier seasons' categories stay valid so old records load; the admin re-picks them.
+    category: {
+      type: String,
+      required: true,
+      enum: ['MARQUEE', 'PLATINUM', 'DIAMOND', 'GOLD', 'LEGEND', 'YOUNGSTAR', 'SILVER', 'BRONZE'],
+    },
     teamId: { type: String },
     soldAmount: { type: Number },
     imageUrl: { type: String },
     battingStyle: { type: String, enum: ['Left', 'Right'] },
     bowlingStyle: { type: String, enum: ['Left', 'Right', 'None'] },
     registrationId: { type: String },
+    isOwner: { type: Boolean },
   },
   {
     timestamps: true,

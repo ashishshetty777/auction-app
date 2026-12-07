@@ -39,11 +39,10 @@ const config: Config = {
         ribbon: v("ribbon"),
         cream: v("cream"),
         cat: {
-          legend: v("cat-legend"),
-          youngstar: v("cat-youngstar"),
+          marquee: v("cat-marquee"),
+          platinum: v("cat-platinum"),
+          diamond: v("cat-diamond"),
           gold: v("cat-gold"),
-          silver: v("cat-silver"),
-          bronze: v("cat-bronze"),
         },
       },
       fontFamily: {

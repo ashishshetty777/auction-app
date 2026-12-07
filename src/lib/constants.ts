@@ -28,24 +28,36 @@ export const REGISTRATION = {
   maxAge: 80,
 };
 
+const LAKH = 100000;
+
+// SCL Season 7 rules, from the committee's "Auction Rules & Regulations" sheet.
 export const AUCTION_RULES: AuctionRules = {
   totalTeams: 7,
-  teamPurse: 20000000, // 2 crore in rupees
-  minPlayers: 13,
-  maxPlayers: 13,
+  teamPurse: 225 * LAKH, // ₹2.25 Cr
+  minPlayers: 11,
+  maxPlayers: 11,
+  // Exact squad composition: 1 Marquee, 2 Platinum, 4 Diamond, 4 Gold
   categoryLimits: {
-    LEGEND: { min: 1, max: 1 },
-    YOUNGSTAR: { min: 1, max: 1 },
-    GOLD: { min: 2, max: 2 }, // Required: exactly 2
-    SILVER: { min: 5, max: 5 }, // Required: exactly 5
-    BRONZE: { min: 4, max: 13 - 1 - 1 - 2 - 5 }, // Min 4, max 4 (13-1-1-2-5=4)
+    MARQUEE: { min: 1, max: 1 },
+    PLATINUM: { min: 2, max: 2 },
+    DIAMOND: { min: 4, max: 4 },
+    GOLD: { min: 4, max: 4 },
   },
   minBidAmount: {
-    LEGEND: 500000, // 5 lakh
-    YOUNGSTAR: 500000, // 5 lakh
-    GOLD: 1500000, // 15 lakh
-    SILVER: 1000000, // 10 lakh
-    BRONZE: 500000, // 5 lakh
+    MARQUEE: 20 * LAKH,
+    PLATINUM: 15 * LAKH,
+    DIAMOND: 10 * LAKH,
+    GOLD: 8 * LAKH,
+  },
+  // Each raise of the placard adds ₹1 L
+  bidStep: 1 * LAKH,
+  // Owner-cum-player purse deduction, made before the auction starts.
+  // The sheet lists Gold as "N/A"; the committee treats it as the ₹8 L base price.
+  ownerDeduction: {
+    MARQUEE: 60 * LAKH, // 3× base
+    PLATINUM: 30 * LAKH, // 2× base
+    DIAMOND: 20 * LAKH, // 2× base
+    GOLD: 8 * LAKH, // base
   },
 };
 
@@ -60,13 +72,11 @@ export const TEAM_NAMES = [
 ];
 
 /** Squad order, top to bottom, used everywhere categories are listed. */
-export const CATEGORY_ORDER: PlayerCategory[] = [
-  "LEGEND",
-  "YOUNGSTAR",
-  "GOLD",
-  "SILVER",
-  "BRONZE",
-];
+export const CATEGORY_ORDER: PlayerCategory[] = ["MARQUEE", "PLATINUM", "DIAMOND", "GOLD"];
+
+export function isCurrentCategory(value: unknown): value is PlayerCategory {
+  return CATEGORY_ORDER.includes(value as PlayerCategory);
+}
 
 /**
  * Category identity. `ink` is the category colour (text on night / fill behind
@@ -76,19 +86,26 @@ export const CATEGORY_META: Record<
   PlayerCategory,
   { label: string; ink: string; wash: string; text: string; fill: string }
 > = {
-  LEGEND: {
-    label: "Legend",
-    ink: "var(--cat-legend)",
+  MARQUEE: {
+    label: "Marquee",
+    ink: "var(--cat-marquee)",
     wash: "rgba(255, 90, 168, 0.16)",
-    text: "text-cat-legend",
-    fill: "bg-cat-legend",
+    text: "text-cat-marquee",
+    fill: "bg-cat-marquee",
   },
-  YOUNGSTAR: {
-    label: "Youngstar",
-    ink: "var(--cat-youngstar)",
-    wash: "rgba(126, 217, 87, 0.14)",
-    text: "text-cat-youngstar",
-    fill: "bg-cat-youngstar",
+  PLATINUM: {
+    label: "Platinum",
+    ink: "var(--cat-platinum)",
+    wash: "rgba(195, 204, 232, 0.13)",
+    text: "text-cat-platinum",
+    fill: "bg-cat-platinum",
+  },
+  DIAMOND: {
+    label: "Diamond",
+    ink: "var(--cat-diamond)",
+    wash: "rgba(95, 212, 245, 0.14)",
+    text: "text-cat-diamond",
+    fill: "bg-cat-diamond",
   },
   GOLD: {
     label: "Gold",
@@ -96,19 +113,5 @@ export const CATEGORY_META: Record<
     wash: "rgba(245, 197, 66, 0.15)",
     text: "text-cat-gold",
     fill: "bg-cat-gold",
-  },
-  SILVER: {
-    label: "Silver",
-    ink: "var(--cat-silver)",
-    wash: "rgba(195, 204, 232, 0.13)",
-    text: "text-cat-silver",
-    fill: "bg-cat-silver",
-  },
-  BRONZE: {
-    label: "Bronze",
-    ink: "var(--cat-bronze)",
-    wash: "rgba(255, 138, 61, 0.15)",
-    text: "text-cat-bronze",
-    fill: "bg-cat-bronze",
   },
 };
