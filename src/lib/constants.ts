@@ -22,6 +22,8 @@ export const SOCIETY = {
 };
 
 export const REGISTRATION = {
+  // Set to true to take new registrations again
+  open: false,
   fee: 1000,
   tshirtSizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "Other"],
   minAge: 8,

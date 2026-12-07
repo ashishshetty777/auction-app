@@ -7,11 +7,11 @@ import { useAuction } from '@/lib/auction-context';
 import { useEditAuth } from '@/providers/EditAuthProvider';
 import { EditAccessControl } from '@/components/EditAccessControl';
 import { PoweredBy } from '@/components/PoweredBy';
-import { SEASON } from '@/lib/constants';
+import { REGISTRATION, SEASON } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 const NAV = [
-  { href: '/register', label: 'Register', admin: false },
+  ...(REGISTRATION.open ? [{ href: '/register', label: 'Register', admin: false }] : []),
   { href: '/auction', label: 'Auction', admin: false },
   { href: '/players', label: 'Players', admin: false },
   { href: '/registrations', label: 'Registrations', admin: true },

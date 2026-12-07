@@ -4,6 +4,7 @@ import connectDB from '@/lib/mongodb';
 import Player from '@/models/Player';
 import Registration from '@/models/Registration';
 import { passcodeMatches } from '@/lib/server-auth';
+import { REGISTRATION } from '@/lib/constants';
 import {
   RegistrationInput,
   ageOn,
@@ -15,6 +16,9 @@ import {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!REGISTRATION.open) {
+      return NextResponse.json({ success: false, closed: true, error: 'Registration is closed.' }, { status: 403 });
+    }
     const body = await request.json();
     if (!passcodeMatches(body.passcode)) {
       return NextResponse.json(

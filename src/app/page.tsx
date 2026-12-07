@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ClipboardPen, Gavel, MonitorPlay, Users, RotateCcw, Loader2 } from 'lucide-react';
 import { useAuction } from '@/lib/auction-context';
 import { useEditAuth } from '@/providers/EditAuthProvider';
-import { AUCTION_RULES, CATEGORY_ORDER, SEASON } from '@/lib/constants';
+import { AUCTION_RULES, CATEGORY_ORDER, REGISTRATION, SEASON } from '@/lib/constants';
 import { formatMoney, titleCase } from '@/lib/utils';
 import { AppShell } from '@/components/AppShell';
 import { PoweredBy } from '@/components/PoweredBy';
@@ -95,11 +95,16 @@ export default function Home() {
             )}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href="/register" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
-              <ClipboardPen />
-              Register to play
-            </Link>
-            <Link href="/auction" className={buttonVariants({ size: 'lg' })}>
+            {REGISTRATION.open && (
+              <Link href="/register" className={buttonVariants({ variant: 'primary', size: 'lg' })}>
+                <ClipboardPen />
+                Register to play
+              </Link>
+            )}
+            <Link
+              href="/auction"
+              className={buttonVariants({ variant: REGISTRATION.open ? undefined : 'primary', size: 'lg' })}
+            >
               <Gavel />
               Go to the auction
             </Link>
