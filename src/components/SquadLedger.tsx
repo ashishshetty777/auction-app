@@ -73,7 +73,7 @@ export function SquadLedger(props: LedgerProps) {
   return (
     <>
       <LedgerGrid {...props} />
-      {props.size !== 'stage' && <LedgerStack {...props} />}
+      <LedgerStack {...props} />
     </>
   );
 }
@@ -111,8 +111,8 @@ function LedgerGrid({
       role="table"
       aria-label="Squads"
       className={cn(
-        'grid overflow-hidden rounded-md border border-rule-strong bg-night-2',
-        stage ? 'grid h-full' : 'hidden lg:grid',
+        'hidden overflow-hidden rounded-md border border-rule-strong bg-night-2 lg:grid',
+        stage && 'h-full',
       )}
       style={{
         gridTemplateColumns: `${stage ? '9rem' : '6.5rem'} repeat(${teams.length}, minmax(0, 1fr))`,
@@ -307,6 +307,7 @@ function LedgerStack({
   teams,
   focusCategory,
   getMaxBid,
+  recentPlayerId,
   onRemoveSale,
 }: LedgerProps) {
   return (
@@ -349,8 +350,17 @@ function LedgerStack({
                   .map((player, i) => (
                     <li
                       key={player.id}
-                      className="flex min-h-12 items-center gap-3 border-b border-rule px-4 py-2"
-                      style={{ background: meta.wash }}
+                      className={cn(
+                        'flex min-h-12 items-center gap-3 border-b border-rule px-4 py-2',
+                        player.id === recentPlayerId && 'animate-ink-settle',
+                      )}
+                      style={
+                        {
+                          background: meta.wash,
+                          '--settle-from': 'rgba(232, 49, 127, 0.55)',
+                          '--settle-to': meta.wash,
+                        } as React.CSSProperties
+                      }
                     >
                       <span
                         className={cn(

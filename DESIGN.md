@@ -229,6 +229,8 @@ The ledger is a CSS grid: a 6.5rem row-header shoulder (9rem on stage) plus one 
 
 The stage is a 100vh composition measured entirely in vw/vh. A photo column sized in vh (36vh, then 52vh at `lg`) sits beside the name block, with a purse strip of equal team columns along the bottom.
 
+Below `lg` the stage becomes a scrolling phone page: a smaller photo beside the name block, the purse strip as ruled team rows (two columns from `sm`), and squads as the ruled stack. The SOLD takeover covers the viewport, and the full-screen button is hidden.
+
 Spacing follows the Tailwind 4px scale. The recurring steps are 44px rows and controls, 16/20px panel padding, 12px for inner gaps, and 24/32px between the columns.
 
 **The Ruled Sheet Rule.** Group content into ruled sheets (a strong-rule outer border, hairline inner rules), not into separate cards with gaps between them. Adjacent cells share a border.

@@ -8,9 +8,9 @@ const SIZES = {
   md: { plate: 'h-14 gap-5 px-5', logo: 'h-8', label: 'text-sm' },
   lg: { plate: 'h-[4.5rem] gap-6 px-6', logo: 'h-10', label: 'text-base' },
   stage: {
-    plate: 'h-[clamp(2.75rem,6vh,4.5rem)] gap-[1.2vw] px-[1.2vw]',
+    plate: 'h-[clamp(2.75rem,6vh,4.5rem)] gap-[max(0.6rem,1.2vw)] px-[max(0.6rem,1.2vw)]',
     logo: 'h-[clamp(1.5rem,3.4vh,2.6rem)]',
-    label: 'text-[clamp(0.85rem,1.1vw,1.3rem)]',
+    label: 'hidden sm:inline text-[clamp(0.85rem,1.1vw,1.3rem)]',
   },
 } as const;
 
