@@ -112,6 +112,7 @@ export default function PlayersPage() {
           const reg = p.registrationId ? byId.get(p.registrationId) : undefined;
           return {
             name: titleCase(p.name),
+            jerseyName: reg?.tshirtName ?? '',
             jerseyNumber: reg?.tshirtNumber ?? '',
             jerseySize: reg?.tshirtSize ?? '',
             team: teamName(p.teamId),
