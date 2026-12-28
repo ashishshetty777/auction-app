@@ -5,8 +5,9 @@ import { useAuction } from '@/lib/auction-context';
 import { useEditAuth } from '@/providers/EditAuthProvider';
 import { cn, formatMoney, sortPlayersByName, titleCase } from '@/lib/utils';
 import { AUCTION_RULES, CATEGORY_META, CATEGORY_ORDER, REGISTRATION, SEASON, isCurrentCategory } from '@/lib/constants';
-import { ageOn, toStoredDate } from '@/lib/registration';
+import { ageOn, toStoredDate, type Registration } from '@/lib/registration';
 import { toJpeg } from '@/lib/photo';
+import { downloadRoster, type RosterFormat } from '@/lib/export-roster';
 import { DateOfBirthSelect } from '@/components/ui/date-of-birth';
 import { AppShell } from '@/components/AppShell';
 import { PlayerPhoto } from '@/components/PlayerPhoto';
@@ -24,7 +25,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Player, PlayerCategory, PlayingRole } from '@/types';
-import { Plus, Trash2, Search, Pencil, Loader2, Crown } from 'lucide-react';
+import { Plus, Trash2, Search, Pencil, Loader2, Crown, Download } from 'lucide-react';
 
 type StatusFilter = 'ALL' | 'POOL' | 'SOLD';
 
@@ -42,7 +43,7 @@ const EMPTY_PLAYER = {
 export default function PlayersPage() {
   const { players, teams, loading, addPlayer, removePlayer, updatePlayer, assignOwnerPlayer, getMaxBid } =
     useAuction();
-  const { isEditable } = useEditAuth();
+  const { isEditable, adminKey } = useEditAuth();
   const toast = useToast();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
@@ -55,6 +56,8 @@ export default function PlayersPage() {
   const [ownerTeamId, setOwnerTeamId] = useState('');
   const [ownerBusy, setOwnerBusy] = useState(false);
   const [filterStatus, setFilterStatus] = useState<StatusFilter>('ALL');
+  const [filterTeam, setFilterTeam] = useState('ALL');
+  const [exporting, setExporting] = useState<RosterFormat | null>(null);
   const [newPlayer, setNewPlayer] = useState(EMPTY_PLAYER);
   const [addError, setAddError] = useState<string | null>(null);
 
@@ -71,7 +74,8 @@ export default function PlayersPage() {
       const matchesStatus =
         filterStatus === 'ALL' ||
         (filterStatus === 'SOLD' ? !!player.teamId : !player.teamId);
-      return matchesSearch && matchesCategory && matchesStatus;
+      const matchesTeam = filterTeam === 'ALL' || player.teamId === filterTeam;
+      return matchesSearch && matchesCategory && matchesStatus && matchesTeam;
     })
   );
 
@@ -89,6 +93,44 @@ export default function PlayersPage() {
         return { team: t, reason };
       })
     : [];
+
+  // Jersey details live on the registration, which only admins can read.
+  const handleDownload = async (format: RosterFormat) => {
+    if (exporting || !adminKey) return;
+    setExporting(format);
+    try {
+      const res = await fetch('/api/registrations', {
+        headers: { 'x-admin-key': adminKey },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(20000),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.error || 'Failed to fetch registrations');
+      const byId = new Map((json.data as Registration[]).map(r => [r.id, r]));
+      const rows = filteredPlayers
+        .map(p => {
+          const reg = p.registrationId ? byId.get(p.registrationId) : undefined;
+          return {
+            name: titleCase(p.name),
+            jerseyNumber: reg?.tshirtNumber ?? '',
+            jerseySize: reg?.tshirtSize ?? '',
+            team: teamName(p.teamId),
+          };
+        })
+        .sort((a, b) => a.team.localeCompare(b.team));
+      const team = filterTeam === 'ALL' ? '' : teamName(filterTeam);
+      const slug = team ? team.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'players';
+      await downloadRoster(format, rows, {
+        title: `${team || 'Players'} · Season ${SEASON.season}`,
+        fileName: `scl-season-${SEASON.season}-${slug}`,
+      });
+    } catch (error) {
+      console.error('Error downloading the player list:', error);
+      toast({ tone: 'error', title: 'The list didn’t download', detail: 'Check the connection and try again.' });
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const handleAssignOwner = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -265,8 +307,8 @@ export default function PlayersPage() {
 
       {/* Filters */}
       <div className="sticky top-16 z-30 -mx-4 mt-6 border-b border-rule bg-night/90 px-4 pb-4 pt-3 backdrop-blur-md sm:-mx-6 sm:px-6">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative lg:w-80">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
+          <div className="relative lg:w-64">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
             <Input
               aria-label="Search players by name"
@@ -276,6 +318,26 @@ export default function PlayersPage() {
               className="pl-9"
             />
           </div>
+          {teams.length > 0 && (
+            <div className="lg:w-56">
+              <Select
+                aria-label="Team"
+                value={filterTeam}
+                onChange={e => {
+                  setFilterTeam(e.target.value);
+                  // A team's players are all sold, so "In the pool" would show nobody
+                  if (e.target.value !== 'ALL' && filterStatus === 'POOL') setFilterStatus('ALL');
+                }}
+              >
+                <option value="ALL">All teams</option>
+                {teams.map(t => (
+                  <option key={t.id} value={t.id}>
+                    {titleCase(t.name)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
           <div role="group" aria-label="Category" className="flex flex-wrap gap-1.5">
             {(['ALL', ...CATEGORY_ORDER] as const).map(c => {
               const on = filterCategory === c;
@@ -345,6 +407,37 @@ export default function PlayersPage() {
         </div>
       </div>
 
+      {isEditable && !loading && filteredPlayers.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="tabular text-sm text-ink-2">
+            {filteredPlayers.length} {filteredPlayers.length === 1 ? 'player' : 'players'}
+            {filterTeam !== 'ALL' && ` in ${teamName(filterTeam)}`}
+          </p>
+          <div role="group" aria-label="Download this list" className="ml-auto flex items-center gap-1.5">
+            <span className="mr-1 inline-flex items-center gap-1.5 text-sm text-ink-3">
+              <Download aria-hidden className="h-4 w-4" />
+              Download
+            </span>
+            {([
+              ['csv', 'CSV'],
+              ['xlsx', 'Excel'],
+              ['pdf', 'PDF'],
+            ] as const).map(([format, label]) => (
+              <Button
+                key={format}
+                size="sm"
+                disabled={!!exporting}
+                onClick={() => handleDownload(format)}
+                title={`Download this list as ${label}`}
+              >
+                {exporting === format && <Loader2 className="animate-spin" />}
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Roster */}
       {loading ? (
         <div className="mt-4 grid gap-2">
@@ -362,6 +455,7 @@ export default function PlayersPage() {
               setSearchTerm('');
               setFilterCategory('ALL');
               setFilterStatus('ALL');
+              setFilterTeam('ALL');
             }}
           >
             Show everyone
