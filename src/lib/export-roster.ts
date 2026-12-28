@@ -5,14 +5,15 @@ export type RosterFormat = 'csv' | 'xlsx' | 'pdf';
 
 export interface RosterRow {
   name: string;
+  jerseyName: string;
   jerseyNumber: string;
   jerseySize: string;
   team: string;
 }
 
-const HEADER = ['Name', 'Jersey number', 'Jersey size', 'Team'];
+const HEADER = ['Name', 'Name on jersey', 'Jersey number', 'Jersey size', 'Team'];
 
-const cells = (r: RosterRow) => [r.name, r.jerseyNumber, r.jerseySize, r.team];
+const cells = (r: RosterRow) => [r.name, r.jerseyName, r.jerseyNumber, r.jerseySize, r.team];
 
 function save(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -45,7 +46,7 @@ export async function downloadRoster(
       ...rows.map(r => cells(r).map(value => ({ value, type: String }))),
     ];
     const blob = await writeExcelFile(data, {
-      columns: [{ width: 30 }, { width: 14 }, { width: 12 }, { width: 32 }],
+      columns: [{ width: 30 }, { width: 22 }, { width: 14 }, { width: 12 }, { width: 32 }],
     }).toBlob();
     save(blob, `${fileName}.xlsx`);
     return;
